@@ -1,0 +1,67 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Training 
+nums = np.array([10, 15, 20, 25, 30, 35])
+
+# Input: num % 2
+# Even -> 0, Odd -> 1
+x = (nums % 2).reshape(-1, 1)
+
+# Even=1, Odd=0
+y = np.array([[1], [0], [1], [0], [1], [0]])
+
+np.random.seed(42)
+weight = np.random.rand(1, 1)
+bias = np.random.rand(1)
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+def forward(x):
+    z = np.dot(x, weight) + bias
+    return sigmoid(z)
+
+def loss(y_true, y_pred):
+    return np.mean((y_true - y_pred) ** 2)
+
+def accuracy(y_true, y_pred):
+    preds = y_pred >= 0.5
+    return np.mean(preds == y_true)
+
+# TRAINING
+learning_rate = 0.5
+epochs = 1000
+
+for _ in range(epochs):
+    y_pred = forward(x)
+    error = y_pred - y
+
+    weight -= learning_rate * np.dot(x.T, error)
+    bias   -= learning_rate * np.mean(error)
+
+# Results
+
+y_pred = forward(x)
+
+print("Training outputs:\n", y_pred)
+print("Loss:", loss(y, y_pred))
+print("Accuracy:", accuracy(y, y_pred))
+
+plt.plot(y, label="Actual Class")
+plt.plot(y_pred, label="Predicted Output")
+plt.legend()
+plt.show()
+
+num = 333  
+
+test = np.array([[num % 2]])   
+out = forward(test)
+
+print("\nInput number:", num)
+print("Raw output:", out[0][0])
+
+if out >= 0.5:
+    print("Result: EVEN (Class 1)")
+else:
+    print("Result: ODD (Class 0)")
